@@ -138,7 +138,7 @@ export function ExpenseDialog({ open, onOpenChange, categories, expense }: Props
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-5">
+        <form onSubmit={handleSubmit} className="grid min-w-0 gap-5">
           <div className="grid gap-2">
             <Label htmlFor="amount">Amount</Label>
             <div className="relative">
@@ -203,7 +203,7 @@ export function ExpenseDialog({ open, onOpenChange, categories, expense }: Props
             />
           </div>
 
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <Label htmlFor="attachment">Attachment <span className="text-muted-foreground">(optional)</span></Label>
             <input
               ref={fileInputRef}
