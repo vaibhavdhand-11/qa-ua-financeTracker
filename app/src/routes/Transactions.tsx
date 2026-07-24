@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Plus, Search, X, ArrowUpDown, Pencil, Trash2, Receipt, SlidersHorizontal } from 'lucide-react'
+import { Plus, Search, X, ArrowUpDown, Pencil, Trash2, Receipt, SlidersHorizontal, Paperclip } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -143,7 +143,7 @@ export default function Transactions() {
               type="date"
               value={filters.from ?? ''}
               onChange={(e) => setFilter('from', e.target.value || null)}
-              className="w-40 [color-scheme:dark]"
+              className="w-40"
             />
           </div>
           <div className="grid gap-1.5">
@@ -153,7 +153,7 @@ export default function Transactions() {
               type="date"
               value={filters.to ?? ''}
               onChange={(e) => setFilter('to', e.target.value || null)}
-              className="w-40 [color-scheme:dark]"
+              className="w-40"
             />
           </div>
 
@@ -250,7 +250,24 @@ export default function Transactions() {
                   <TableRow key={e.id} className="group">
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(e.date)}</TableCell>
                     <TableCell>{cat && <CategoryBadge name={cat.name} color={cat.color} />}</TableCell>
-                    <TableCell className="max-w-[280px] truncate text-muted-foreground">{e.note || '—'}</TableCell>
+                    <TableCell className="max-w-[280px] text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate">{e.note || '—'}</span>
+                        {e.attachmentData && (
+                          <a
+                            href={e.attachmentData}
+                            target="_blank"
+                            rel="noreferrer"
+                            download={e.attachmentName}
+                            className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent"
+                            title={e.attachmentName}
+                            aria-label={`View attachment ${e.attachmentName}`}
+                          >
+                            <Paperclip className="size-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right font-heading font-medium tabular-nums">
                       {formatMoney(e.amount, currency)}
                     </TableCell>
