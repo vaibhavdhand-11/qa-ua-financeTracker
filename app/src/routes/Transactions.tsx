@@ -143,7 +143,7 @@ export default function Transactions() {
               type="date"
               value={filters.from ?? ''}
               onChange={(e) => setFilter('from', e.target.value || null)}
-              className="w-40 [color-scheme:dark]"
+              className="w-40"
             />
           </div>
           <div className="grid gap-1.5">
@@ -153,7 +153,7 @@ export default function Transactions() {
               type="date"
               value={filters.to ?? ''}
               onChange={(e) => setFilter('to', e.target.value || null)}
-              className="w-40 [color-scheme:dark]"
+              className="w-40"
             />
           </div>
 

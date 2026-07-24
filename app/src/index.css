@@ -126,6 +126,10 @@
     }
   html {
     @apply font-sans;
+    color-scheme: light;
+    }
+  html.dark {
+    color-scheme: dark;
     }
   /* the document must own the viewport height: full-height layouts and the SDK's
      centered boot loader size against their parents, and with the app in an iframe

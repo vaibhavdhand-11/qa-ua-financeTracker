@@ -149,7 +149,6 @@ export function ExpenseDialog({ open, onOpenChange, categories, expense }: Props
               value={date}
               max={todayIso()}
               onChange={(e) => setDate(e.target.value)}
-              className="[color-scheme:dark]"
             />
           </div>
 

@@ -44,7 +44,7 @@ type UiState = {
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
-      theme: 'dark',
+      theme: 'light',
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
       selectedMonth: currentMonthKey(),
@@ -54,6 +54,6 @@ export const useUiStore = create<UiState>()(
       setFilter: (key, value) => set((s) => ({ filters: { ...s.filters, [key]: value } })),
       clearFilters: () => set({ filters: EMPTY_FILTERS }),
     }),
-    { name: 'ledger-ui', partialize: (s) => ({ theme: s.theme }) },
+    { name: 'ledger-ui-v2', partialize: (s) => ({ theme: s.theme }) },
   ),
 )
