@@ -49,7 +49,7 @@ export default function Categories() {
       <div>
         {header}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
         </div>
       </div>
     )
@@ -67,7 +67,7 @@ export default function Categories() {
           return (
             <div
               key={c.id}
-              className="group flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:border-ring/40"
+              className="group flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-ring/40"
             >
               <CategoryIcon icon={c.icon} color={c.color} size="lg" />
               <div className="min-w-0 flex-1">

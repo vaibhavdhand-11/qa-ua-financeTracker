@@ -44,7 +44,9 @@ type UiState = {
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
-      theme: 'light',
+      // Ledger's identity is a dark, evening-review surface — dark is the default;
+      // light stays available via the header toggle.
+      theme: 'dark',
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
       selectedMonth: currentMonthKey(),

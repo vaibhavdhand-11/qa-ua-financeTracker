@@ -38,6 +38,7 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-money: var(--money);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -62,6 +63,9 @@
     --muted-foreground: oklch(0.50 0.015 275);
     --accent: oklch(0.78 0.14 78);
     --accent-foreground: oklch(0.24 0.04 78);
+    /* Money emphasis — a deep ochre readable on the light surface (the raw amber
+       accent is too pale for text on white). Reserved for hero spend figures. */
+    --money: oklch(0.53 0.13 68);
     --destructive: oklch(0.55 0.20 25);
     --border: oklch(0.90 0.008 275);
     --input: oklch(0.90 0.008 275);
@@ -97,6 +101,8 @@
     --muted-foreground: oklch(0.72 0.012 275);
     --accent: oklch(0.80 0.14 78);
     --accent-foreground: oklch(0.20 0.03 78);
+    /* Bright amber on the dark evening surface. */
+    --money: oklch(0.83 0.13 80);
     --destructive: oklch(0.58 0.20 25);
     --border: oklch(0.30 0.014 275);
     --input: oklch(0.30 0.014 275);
