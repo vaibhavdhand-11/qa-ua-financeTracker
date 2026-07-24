@@ -5,7 +5,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader, ErrorState, EmptyState } from '@/components/ui-bits'
 import { MonthSwitcher } from '@/components/month-switcher'
 import { CategoryDonut, DayBars } from '@/components/charts'
-import { CategoryBadge } from '@/components/category-badge'
 import { useExpenseDialog } from '@/components/app-shell'
 import { useCategories, useExpenses } from '@/data'
 import { useUiStore } from '@/lib/store'
@@ -13,7 +12,7 @@ import { useSettings } from '@/data'
 import {
   expensesInMonth, totalOf, spendByCategory, spendByDay, largestExpense,
 } from '@/lib/analytics'
-import { formatMoney, formatMonthLabel, formatDate } from '@/lib/format'
+import { formatMoney, formatMonthLabel } from '@/lib/format'
 import { colorVar } from '@/lib/constants'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -36,7 +35,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default function Overview() {
-  const { addExpense, editExpense } = useExpenseDialog()
+  const { addExpense } = useExpenseDialog()
   const selectedMonth = useUiStore((s) => s.selectedMonth)
   const setSelectedMonth = useUiStore((s) => s.setSelectedMonth)
   const { currency } = useSettings()
@@ -98,9 +97,6 @@ export default function Overview() {
   const largest = largestExpense(monthExpenses)!
   const byCategory = spendByCategory(monthExpenses, categories)
   const byDay = spendByDay(monthExpenses, selectedMonth)
-  const recent = [...monthExpenses]
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt.localeCompare(a.createdAt)))
-    .slice(0, 5)
   const catById = new Map(categories.map((c) => [c.id, c]))
 
   return (
@@ -147,33 +143,6 @@ export default function Overview() {
         </div>
       </div>
 
-      <section className="mt-6 rounded-lg border border-border bg-card">
-        <div className="flex items-center justify-between px-5 py-4">
-          <h2 className="font-heading text-base font-medium">Recent activity</h2>
-        </div>
-        <ul className="divide-y divide-border">
-          {recent.map((e) => {
-            const cat = catById.get(e.categoryId)
-            return (
-              <li key={e.id}>
-                <button
-                  onClick={() => editExpense(e)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors hover:bg-muted/50"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    {cat && <CategoryBadge name={cat.name} color={cat.color} />}
-                    <span className="truncate text-sm text-muted-foreground">{e.note || '—'}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-4">
-                    <span className="hidden text-xs text-muted-foreground sm:inline">{formatDate(e.date)}</span>
-                    <span className="font-heading font-medium tabular-nums">{formatMoney(e.amount, currency)}</span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
     </div>
   )
 }
