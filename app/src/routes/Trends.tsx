@@ -16,7 +16,7 @@ const TOP_SERIES = 5
 
 function Panel({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-5">
+    <section className="rounded-xl border border-border bg-card p-5">
       <div className="mb-4">
         <h2 className="font-heading text-base font-medium">{title}</h2>
         {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
@@ -127,8 +127,8 @@ export default function Trends() {
               title="This month vs last"
               subtitle={`${formatMonthLabel(thisKey)} vs ${formatMonthLabel(lastKey)}`}
             >
-              <div className="mb-4 flex items-baseline justify-between">
-                <span className="font-heading text-2xl font-semibold tabular-nums">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className="font-heading text-3xl font-semibold tabular-nums tracking-tight text-money">
                   {formatMoney(thisTotal, currency)}
                 </span>
                 <DeltaPill delta={delta} pct={deltaPct} currency={currency} />

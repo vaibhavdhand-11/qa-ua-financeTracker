@@ -111,7 +111,7 @@ export default function Transactions() {
       />
 
       {/* Filter bar */}
-      <div className="rounded-lg border border-border bg-card p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
           <div className="grid flex-1 gap-1.5 lg:min-w-56">
             <Label htmlFor="search" className="text-xs text-muted-foreground">Search</Label>
@@ -199,7 +199,7 @@ export default function Transactions() {
       </div>
 
       {/* Table */}
-      <div className="mt-3 overflow-hidden rounded-lg border border-border bg-card">
+      <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
         {isLoading ? (
           <div className="space-y-px p-4">
             {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}

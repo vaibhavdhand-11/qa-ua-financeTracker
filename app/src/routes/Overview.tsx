@@ -1,33 +1,140 @@
-import { getDaysInMonth, parseISO } from 'date-fns'
-import { Plus, Wallet } from 'lucide-react'
+import * as React from 'react'
+import { getDaysInMonth, parseISO, subMonths, format } from 'date-fns'
+import { ArrowDownRight, ArrowUpRight, Plus, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader, ErrorState, EmptyState } from '@/components/ui-bits'
 import { MonthSwitcher } from '@/components/month-switcher'
 import { CategoryDonut, DayBars } from '@/components/charts'
 import { useExpenseDialog } from '@/components/app-shell'
-import { useCategories, useExpenses } from '@/data'
+import { useCategories, useExpenses, useSettings } from '@/data'
 import { useUiStore } from '@/lib/store'
-import { useSettings } from '@/data'
 import {
   expensesInMonth, totalOf, spendByCategory, spendByDay, largestExpense,
 } from '@/lib/analytics'
 import { formatMoney, formatMonthLabel } from '@/lib/format'
 import { colorVar } from '@/lib/constants'
+import { cn } from '@/lib/utils'
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+// Animate a figure from 0 to its value on mount (ease-out cubic). Honors
+// prefers-reduced-motion by snapping straight to the final value.
+function useCountUp(target: number, duration = 550): number {
+  const [value, setValue] = React.useState(target)
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target)
+      return
+    }
+    let raf = 0
+    let startTs = 0
+    const step = (ts: number) => {
+      if (!startTs) startTs = ts
+      const t = Math.min(1, (ts - startTs) / duration)
+      setValue(target * (1 - Math.pow(1 - t, 3)))
+      if (t < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return value
+}
+
+// Month-over-month change. Rising spend reads as caution (destructive),
+// falling spend as easing (emerald) — the arrow carries the direction too.
+function MonthDelta({ current, previous }: { current: number; previous: number }) {
+  const ratio = (current - previous) / previous
+  const up = ratio >= 0
+  const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <div className="rounded-lg border border-border bg-card p-5">
+    <span
+      className={cn(
+        'inline-flex items-center gap-0.5 font-medium tabular-nums',
+        up ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400',
+      )}
+    >
+      <Icon className="size-3.5" />
+      {Math.abs(Math.round(ratio * 100))}%
+    </span>
+  )
+}
+
+function StatCell({
+  label,
+  value,
+  sub,
+  className,
+}: {
+  label: string
+  value: string
+  sub?: string
+  className?: string
+}) {
+  return (
+    <div className={cn('bg-card p-5', className)}>
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-balance">{value}</p>
-      {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
+      <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-foreground">{value}</p>
+      {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
     </div>
+  )
+}
+
+// The month summary: the total spent leads (large, editorial, in the reserved
+// money amber), with the three supporting figures as hairline-divided cells —
+// one composed unit, not four equal tiles.
+function Summary({
+  total,
+  previousTotal,
+  monthLabel,
+  currency,
+  count,
+  avgPerDay,
+  largest,
+  largestCategory,
+}: {
+  total: number
+  previousTotal: number
+  monthLabel: string
+  currency: string
+  count: number
+  avgPerDay: number
+  largest: number
+  largestCategory?: string
+}) {
+  const animated = useCountUp(total)
+  return (
+    <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="col-span-2 bg-card p-6 lg:col-span-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Total spent
+        </p>
+        <p className="mt-2 font-heading text-[2.5rem] font-semibold leading-none tracking-tight tabular-nums text-money">
+          {formatMoney(animated, currency)}
+        </p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>{monthLabel}</span>
+          {previousTotal > 0 && (
+            <span className="flex items-center gap-1.5">
+              <MonthDelta current={total} previous={previousTotal} />
+              vs last month
+            </span>
+          )}
+        </p>
+      </div>
+      <StatCell label="Transactions" value={String(count)} />
+      <StatCell label="Avg / day" value={formatMoney(avgPerDay, currency)} />
+      <StatCell
+        className="col-span-2 lg:col-span-1"
+        label="Largest"
+        value={formatMoney(largest, currency)}
+        sub={largestCategory}
+      />
+    </section>
   )
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-5">
+    <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="mb-4 font-heading text-base font-medium">{title}</h2>
       {children}
     </section>
@@ -58,12 +165,10 @@ export default function Overview() {
     return (
       <div>
         {header}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
-        </div>
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-80 rounded-lg" />
-          <Skeleton className="h-80 rounded-lg" />
+        <Skeleton className="h-[132px] rounded-xl" />
+        <div className="mt-6 grid gap-4 lg:grid-cols-5">
+          <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+          <Skeleton className="h-80 rounded-xl lg:col-span-3" />
         </div>
       </div>
     )
@@ -99,20 +204,23 @@ export default function Overview() {
   const byDay = spendByDay(monthExpenses, selectedMonth)
   const catById = new Map(categories.map((c) => [c.id, c]))
 
+  const prevMonthKey = format(subMonths(parseISO(`${selectedMonth}-01`), 1), 'yyyy-MM')
+  const previousTotal = totalOf(expensesInMonth(expenses, prevMonthKey))
+
   return (
     <div>
       {header}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Total spent" value={formatMoney(total, currency)} />
-        <Stat label="Transactions" value={String(monthExpenses.length)} />
-        <Stat label="Avg / day" value={formatMoney(avgPerDay, currency)} />
-        <Stat
-          label="Largest"
-          value={formatMoney(largest.amount, currency)}
-          sub={catById.get(largest.categoryId)?.name}
-        />
-      </div>
+      <Summary
+        total={total}
+        previousTotal={previousTotal}
+        monthLabel={formatMonthLabel(selectedMonth)}
+        currency={currency}
+        count={monthExpenses.length}
+        avgPerDay={avgPerDay}
+        largest={largest.amount}
+        largestCategory={catById.get(largest.categoryId)?.name}
+      />
 
       <div className="mt-6 grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-2">
