@@ -214,7 +214,7 @@ export function ExpenseDialog({ open, onOpenChange, categories, expense }: Props
               onChange={handleFileChange}
             />
             {attachmentData ? (
-              <div className="flex items-center gap-3 rounded-md border border-border bg-muted/40 p-2">
+              <div className="flex min-w-0 items-center gap-3 rounded-md border border-border bg-muted/40 p-2">
                 {attachmentData.startsWith('data:image/') ? (
                   <img
                     src={attachmentData}
