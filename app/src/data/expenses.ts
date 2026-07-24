@@ -27,6 +27,8 @@ function mapExpenses(objects: { id?: string; properties?: Record<string, any> }[
       categoryId: p.categoryId,
       date: p.date,
       note: p.note ?? '',
+      attachmentName: p.attachmentName ?? '',
+      attachmentData: p.attachmentData ?? '',
       createdAt: p.createdAt,
     }
   })
@@ -112,6 +114,8 @@ export function useReassignExpenses() {
               categoryId: toCategoryId,
               date: exp.date,
               note: exp.note,
+              attachmentName: exp.attachmentName,
+              attachmentData: exp.attachmentData,
               createdAt: exp.createdAt,
             },
           },

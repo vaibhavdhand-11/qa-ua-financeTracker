@@ -12,6 +12,8 @@ export type Expense = {
   categoryId: string
   date: string
   note: string
+  attachmentName: string
+  attachmentData: string
   createdAt: string
 }
 
@@ -25,6 +27,8 @@ export type ExpenseInput = {
   categoryId: string
   date: string
   note: string
+  attachmentName: string
+  attachmentData: string
 }
 
 export type CategoryInput = {
